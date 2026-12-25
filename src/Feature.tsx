@@ -48,7 +48,7 @@ function Body({ room, config }: { room: YRoom; config: MeshConfig }) {
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const m = /inviter=([^&]+)/.exec(window.location.hash);
+    const m = /inviter=([^&#]+)/.exec(window.location.search + window.location.hash);
     const inviter = m?.[1];
     if (!inviter || inviter === room.peerId || edges.has(inviter, room.peerId)) return;
     edges.add(inviter, room.peerId, "invited");
@@ -59,7 +59,9 @@ function Body({ room, config }: { room: YRoom; config: MeshConfig }) {
   const others = edges.edges.length - myInvites;
 
   const onShare = async () => {
-    const url = `${window.location.origin}${window.location.pathname}#inviter=${room.peerId}`;
+    // The hash brings the guest into this room; the shell reads and removes it.
+    const page = `${window.location.origin}${window.location.pathname}`;
+    const url = `${page}?inviter=${room.peerId}#r=${encodeURIComponent(room.roomId)}`;
     const result = await ws.share({ title: `${config.appName} room`, url });
     if (result !== "error") {
       setToast(result === "copied" ? "link copied" : "shared!");
